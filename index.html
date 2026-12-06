@@ -107,6 +107,15 @@
   .summary .box.used .n { color: var(--used); }
   body.keyboard details, body.keyboard footer, body.keyboard .summary { display: none; }
 
+  .finder .sel { display: flex; gap: 8px; padding: 0 12px 10px; }
+  .finder .sel label { flex: 1; font-size: 12px; color: var(--muted); font-weight: 700; }
+  .finder select { display: block; width: 100%; margin-top: 3px; font-size: 16px; font-weight: 700; padding: 9px 8px;
+    border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--text); }
+  .finder .res { padding: 0 14px 8px; font-size: 13px; font-weight: 800; color: var(--ok); }
+  .finder .res.none { color: var(--muted); font-weight: 600; }
+  .finder td .st-closed { color: var(--ok); font-weight: 800; }
+  .finder td .st-used { color: var(--used); text-decoration: line-through; }
+  .finder td .st-baby { color: var(--baby-dark); }
   details { margin-top: 14px; background: var(--card); border-radius: 16px; border: 1px solid var(--line); }
   summary { cursor: pointer; padding: 14px 16px; font-weight: 700; font-size: 15px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
   summary::-webkit-details-marker { display: none; }
@@ -176,6 +185,19 @@
   <section class="card" id="card" aria-live="polite"></section>
 
   <div class="summary" id="summary"></div>
+
+  <details class="finder" id="finder" open>
+    <summary>חיפוש לפי דגם ומידה</summary>
+    <div class="sel">
+      <label>דגם<select id="f-model"></select></label>
+      <label>מידה<select id="f-size"></select></label>
+    </div>
+    <div class="res" id="f-res"></div>
+    <table id="f-table" style="display:none">
+      <thead><tr><th>קרטון</th><th>דגם</th><th>מידה</th><th>יח׳</th><th>מצב</th></tr></thead>
+      <tbody id="f-body"></tbody>
+    </table>
+  </details>
 
   <details class="recent" id="recent">
     <summary>נפתחו לאחרונה</summary>
@@ -473,8 +495,72 @@
     clearTimeout(debounceTimer); clearInputKeepCard();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+  // ---------- find by model + size (all shipments)
+  var fModel = document.getElementById('f-model');
+  var fSize = document.getElementById('f-size');
+  var LS_FIND = 'omer_find';
+  function sizeKey(s) { var m = String(s).match(/\d+/); return m ? parseInt(m[0], 10) : 9999; }
+  function fillSelect(sel, vals, labelFn, keep) {
+    sel.innerHTML = '<option value="">הכל</option>' + vals.map(function (v) {
+      return '<option value="' + v + '">' + labelFn(v) + '</option>';
+    }).join('');
+    sel.value = vals.indexOf(keep) !== -1 ? keep : '';
+  }
+  function initFinder() {
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(LS_FIND) || '{}') || {}; } catch (e) {}
+    var models = [];
+    DATA.cartons.forEach(function (c) { var m = String(c.model); if (models.indexOf(m) === -1) models.push(m); });
+    models.sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
+    fillSelect(fModel, models, function (m) { return modelCode(m) + ' ' + modelName(m); }, saved.model || '');
+    fillFinderSizes(saved.size || '');
+  }
+  function fillFinderSizes(keep) {
+    var m = fModel.value, sizes = [];
+    DATA.cartons.forEach(function (c) {
+      if (m && String(c.model) !== m) return;
+      var s = String(c.size); if (sizes.indexOf(s) === -1) sizes.push(s);
+    });
+    sizes.sort(function (a, b) { return sizeKey(a) - sizeKey(b) || (a < b ? -1 : 1); });
+    fillSelect(fSize, sizes, function (s) { return s; }, keep);
+  }
+  function saveFinder() { try { localStorage.setItem(LS_FIND, JSON.stringify({ model: fModel.value, size: fSize.value })); } catch (e) {} }
+  function renderFinder() {
+    var m = fModel.value, sz = fSize.value;
+    var res = document.getElementById('f-res'), table = document.getElementById('f-table');
+    if (!m && !sz) { res.className = 'res none'; res.textContent = 'בחר דגם ו/או מידה'; table.style.display = 'none'; return; }
+    var eff = effectiveUsed();
+    var rows = DATA.cartons.filter(function (c) { return (!m || String(c.model) === m) && (!sz || String(c.size) === sz); });
+    function rank(c) { return c.brand !== 'ARYE' ? 2 : (eff[c.key] ? 1 : 0); }
+    rows.sort(function (a, b) { return rank(a) - rank(b) || (a.sh < b.sh ? -1 : a.sh > b.sh ? 1 : 0) || a.n - b.n; });
+    var closed = rows.filter(function (c) { return rank(c) === 0; });
+    var pieces = closed.reduce(function (a, c) { return a + c.pieces; }, 0);
+    if (!rows.length) { res.className = 'res none'; res.textContent = 'אין קרטונים כאלה'; table.style.display = 'none'; return; }
+    res.className = 'res' + (closed.length ? '' : ' none');
+    res.textContent = closed.length + ' קרטוני אריה סגורים · ' + pieces.toLocaleString() + ' יח׳' + (rows.length > closed.length ? ' (מתוך ' + rows.length + ' קרטונים)' : '');
+    document.getElementById('f-body').innerHTML = rows.map(function (c) {
+      var r = rank(c), st;
+      if (r === 2) st = '<span class="st-baby">נמסר</span>';
+      else if (r === 1) st = '<span class="st-used">נפתח</span>';
+      else st = '<span class="st-closed">סגור</span>' + (c.loc ? ' · ' + c.loc : '');
+      return '<tr class="clickable ' + brandClass(c.brand) + '" data-key="' + c.key + '">' +
+        '<td class="num">' + labelOf(c) + '</td><td>' + modelCode(c.model) + '</td>' +
+        '<td class="num">' + c.size + '</td><td class="num">' + c.pieces + '</td><td>' + st + '</td></tr>';
+    }).join('');
+    table.style.display = '';
+  }
+  fModel.addEventListener('change', function () { fillFinderSizes(fSize.value); saveFinder(); renderFinder(); });
+  fSize.addEventListener('change', function () { saveFinder(); renderFinder(); });
+  document.getElementById('f-body').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr[data-key]'); if (!tr) return;
+    var c = byKey[tr.getAttribute('data-key')]; if (c) setShip(c.sh);
+    showCard(tr.getAttribute('data-key'));
+    clearTimeout(debounceTimer); clearInputKeepCard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
   function renderAll() {
-    renderSummary(); renderRecent(); renderRanges();
+    renderSummary(); renderRecent(); renderRanges(); renderFinder();
     if (state.current) showCard(state.current);
   }
 
@@ -572,7 +658,7 @@
   document.addEventListener('visibilitychange', function () { if (!document.hidden) loadRemote(); });
 
   // ---------- boot
-  renderMeta(); renderSeg(); renderAll(); refreshStatusLine();
+  renderMeta(); renderSeg(); initFinder(); renderAll(); refreshStatusLine();
   var m = location.search.match(/[?&]c=([0-9]+X?)/i);
   if (m) { var k = m[1].toUpperCase(); var cc = byKey[k]; if (cc) setShip(cc.sh); showCard(k); }
   loadRemote();

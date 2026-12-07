@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 11:59:26",
+ "updated": "2026-12-07 11:59:42",
  "customers": [
   {
    "id": 1,
@@ -944,7 +944,7 @@
      "quantity": 4,
      "packaging": "שלישיות",
      "total_units": 12,
-     "done": false,
+     "done": true,
      "sack": ""
     },
     {
@@ -963,7 +963,7 @@
    "status": "פתוח",
    "notes": "",
    "created_at": "2026-12-07 10:08:00",
-   "updated_at": "2026-12-07 11:59:24"
+   "updated_at": "2026-12-07 11:59:40"
   }
  ]
 }

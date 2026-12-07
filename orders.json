@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 10:08:06",
+ "updated": "2026-12-07 10:15:00",
  "customers": [
   {
    "id": 1,
@@ -938,17 +938,6 @@
     },
     {
      "product": "אוברול ריץ רץ כפול צבעוני",
-     "size": "3-6",
-     "fabric_type": "",
-     "fabric_color": "שחור חלליות וגלקסיות",
-     "quantity": 3,
-     "packaging": "יחידים",
-     "total_units": 3,
-     "done": false,
-     "sack": ""
-    },
-    {
-     "product": "אוברול ריץ רץ כפול צבעוני",
      "size": "0-3",
      "fabric_type": "",
      "fabric_color": "שחור חלליות וגלקסיות",
@@ -1025,11 +1014,11 @@
      "sack": ""
     }
    ],
-   "total_items": 18,
+   "total_items": 17,
    "status": "פתוח",
    "notes": "",
    "created_at": "2026-12-07 10:08:00",
-   "updated_at": "2026-12-07 10:08:06"
+   "updated_at": "2026-12-07 10:14:59"
   }
  ]
 }

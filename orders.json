@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 10:15:00",
+ "updated": "2026-12-07 10:16:07",
  "customers": [
   {
    "id": 1,
@@ -894,17 +894,6 @@
     },
     {
      "product": "אוברול ריץ רץ כפול צבעוני",
-     "size": "3-6",
-     "fabric_type": "",
-     "fabric_color": "אפור בהיר",
-     "quantity": 4,
-     "packaging": "יחידים",
-     "total_units": 4,
-     "done": false,
-     "sack": ""
-    },
-    {
-     "product": "אוברול ריץ רץ כפול צבעוני",
      "size": "0-3",
      "fabric_type": "",
      "fabric_color": "ממלכת הים בנות",
@@ -1014,11 +1003,11 @@
      "sack": ""
     }
    ],
-   "total_items": 17,
+   "total_items": 16,
    "status": "פתוח",
    "notes": "",
    "created_at": "2026-12-07 10:08:00",
-   "updated_at": "2026-12-07 10:14:59"
+   "updated_at": "2026-12-07 10:16:05"
   }
  ]
 }

@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 10:47:10",
+ "updated": "2026-12-07 11:17:42",
  "customers": [
   {
    "id": 1,
@@ -985,9 +985,9 @@
      "size": "6-12",
      "fabric_type": "פלנל",
      "fabric_color": "לבן",
-     "quantity": 2,
+     "quantity": 4,
      "packaging": "שלישיות",
-     "total_units": 6,
+     "total_units": 12,
      "done": false,
      "sack": ""
     },
@@ -1001,13 +1001,24 @@
      "total_units": 12,
      "done": false,
      "sack": ""
+    },
+    {
+     "product": "אוברול ריץ רץ כפול צבעוני",
+     "size": "0-3",
+     "fabric_type": "",
+     "fabric_color": "פרפרים",
+     "quantity": 3,
+     "packaging": "יחידים",
+     "total_units": 3,
+     "done": false,
+     "sack": ""
     }
    ],
-   "total_items": 16,
+   "total_items": 17,
    "status": "פתוח",
    "notes": "",
    "created_at": "2026-12-07 10:08:00",
-   "updated_at": "2026-12-07 10:47:08"
+   "updated_at": "2026-12-07 11:17:42"
   }
  ]
 }

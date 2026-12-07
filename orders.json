@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07 10:30:05",
+ "updated": "2026-12-07 10:47:10",
  "customers": [
   {
    "id": 1,
@@ -919,9 +919,9 @@
      "size": "0-3",
      "fabric_type": "",
      "fabric_color": "אפור בהיר",
-     "quantity": 4,
+     "quantity": 3,
      "packaging": "יחידים",
-     "total_units": 4,
+     "total_units": 3,
      "done": false,
      "sack": ""
     },
@@ -1007,7 +1007,7 @@
    "status": "פתוח",
    "notes": "",
    "created_at": "2026-12-07 10:08:00",
-   "updated_at": "2026-12-07 10:30:03"
+   "updated_at": "2026-12-07 10:47:08"
   }
  ]
 }
